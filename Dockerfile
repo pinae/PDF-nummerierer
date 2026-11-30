@@ -37,7 +37,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PDFNUM_DATA_DIR=/data \
     PDFNUM_FRONTEND_DIR=/app/frontend
 RUN useradd --system --uid 1000 --create-home pdfnum \
-    && install -d -o pdfnum -g pdfnum /data
+    && install -d -o pdfnum -g pdfnum /data \
+    && install -d -m 0700 -o pdfnum -g pdfnum /run/pdfnum
 WORKDIR /app/backend
 COPY --from=backend /opt/venv /opt/venv
 COPY backend/ ./

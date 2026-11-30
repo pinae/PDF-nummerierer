@@ -17,8 +17,16 @@ case "${1:-web}" in
       --access-logfile -
     ;;
   cleanup)
+    # The healthcheck (docker/healthcheck.py) reads the role and the heartbeat:
+    # this container is healthy while cleanup runs keep succeeding.
+    run_dir="${PDFNUM_RUN_DIR:-/run/pdfnum}"
+    echo cleanup > "$run_dir/role"
     while true; do
-      python manage.py cleanup || echo "cleanup failed; retrying in the next round" >&2
+      if python manage.py cleanup; then
+        touch "$run_dir/cleanup-heartbeat"
+      else
+        echo "cleanup failed; retrying in the next round" >&2
+      fi
       sleep "${PDFNUM_CLEANUP_INTERVAL:-300}"
     done
     ;;

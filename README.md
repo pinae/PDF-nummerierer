@@ -389,6 +389,11 @@ publishes no port).
   docker compose logs -f web
   ```
 
+- **Health**: both containers report their health to Docker (and tools such
+  as autoheal). `web` is healthy when `/api/health/` answers. `cleanup` has no
+  web server; it is healthy while its runs succeed and turns unhealthy when no
+  run has succeeded for `PDFNUM_CLEANUP_INTERVAL` plus 10 minutes (see its
+  logs then).
 - **Size**: `GUNICORN_WORKERS` processes (default 2), each running up to
   `PDFNUM_GENERATION_WORKERS` generation jobs (default 2). A job for 100,000
   output pages needs about 1 GB of memory.

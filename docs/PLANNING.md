@@ -633,6 +633,11 @@ deployment (`E2E_BASE_URL`); both were run in full against the image.
   Firefox and WebKit (desktop, iPhone); `E2E_BROWSERS` selects engines.
 - **Compose**: `pull_policy: build`/`never`, so `docker compose pull` (e.g. from
   Ansible) skips the locally built image instead of failing.
+- **Healthcheck per role**: the image's healthcheck used to query the web
+  server in the cleanup container too (no server, no network: always
+  unhealthy). The cleanup loop now records its role and touches a heartbeat
+  after each successful run; the healthcheck tests that freshness there
+  (interval + 10 min) and `/api/health/` in the web container.
 
 Suggested order: WP0 → WP1 → WP2 → WP5 → WP6 → WP3 → WP7 → WP8 → WP9 → WP4 →
 WP10 → WP11 → WP12 (backend/frontend pairs can interleave; WP1 unblocks

@@ -77,14 +77,18 @@ test.describe("preview equals output", () => {
 
       const font = testCase.font;
       if (font) {
-        // Under load a click on an option can land while the menu is still
-        // opening and be dropped; check the selection and pick again if so.
+        // With the keyboard, as keyboard users do: under load (several workers)
+        // the options of the opening menu can keep moving for long enough that
+        // mouse clicks on them time out or get lost, in WebKit and Chromium.
         const fontSelect = page.getByRole("combobox", { name: "Font" });
-        await expect(async () => {
-          if ((await fontSelect.getAttribute("aria-expanded")) !== "true") await fontSelect.click();
-          await page.getByRole("option", { name: font }).click({ timeout: 2_000 });
-          await expect(fontSelect).toHaveText(font, { timeout: 2_000 });
-        }).toPass();
+        await fontSelect.focus();
+        await page.keyboard.press("ArrowDown");
+        await expect(page.getByRole("option", { name: font })).toBeVisible();
+        // Type-ahead; only up to the first space, which would pick the focused option.
+        await page.keyboard.type(font.split(" ")[0]!);
+        await expect(page.getByRole("option", { name: font })).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect(fontSelect).toHaveText(font);
       }
       if (testCase.size) await page.getByLabel("Size", { exact: true }).fill(testCase.size);
       await testCase.place(page);

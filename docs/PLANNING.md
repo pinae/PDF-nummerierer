@@ -110,16 +110,17 @@ package** (the port of `nummererierer.py`): it takes bytes + a config dataclass
 and returns bytes. This makes the core domain logic fast to test without a
 database or HTTP, and keeps the Django apps thin.
 
-### Technology choices (newest stable, verified 2026-11-04)
+### Technology choices (newest stable, verified 2026-11-04, updated 2026-11-30)
 
 | Layer | Choice | Version | Why |
 |---|---|---|---|
 | Backend | Django | 6.1.x | newest stable series |
-| | Python | 3.14.x | newest with mature ecosystem support (3.15.0 is 4 weeks old; easy to bump later) |
+| | Python | 3.14.x | newest stable (3.15 is still in beta as of 2026-11-30) |
 | | Django REST Framework | 3.18.x | the conventional, best-documented choice for this size of JSON API |
-| | pypdf | 6.x | page merging/concatenation (as in the original script) |
+| | pypdf | 7.x | page merging/concatenation (as in the original script) |
 | | reportlab | 5.x | overlay generation with embedded TTF fonts |
 | | uv | latest | Python dependency management, lockfile |
+| | gunicorn | 27.x | production WSGI server (gthread workers) |
 | | pytest + pytest-django | 9.x / 4.14.x | backend tests |
 | Frontend | React | 19.x | newest stable |
 | | Vite | 8.x | the standard React scaffold (CRA is dead) |
@@ -128,7 +129,8 @@ database or HTTP, and keeps the Django apps thin.
 | | react-pdf (pdf.js 6) | 11.x | canvas PDF rendering with zoom/paging |
 | | yarn | 4.x (via corepack) | as requested |
 | | Vitest + React Testing Library | 5.x / 16.x | frontend tests, shares vite.config |
-| E2E | Playwright | 1.64.x | drives the real Django + built frontend |
+| | Node.js | 26 (LTS) | build and tooling; engines allow ≥ 22.22.2 |
+| E2E | Playwright | 1.65.x | drives the real Django + built frontend in Chromium, Firefox and WebKit |
 
 ### Dev vs. production serving
 
@@ -651,6 +653,11 @@ everything server-side, WP7/8 are the risky UI core — start them early).
   React 19.3.1, MUI 9.5.0, Vite 8.3.5, yarn 4.18.1, react-pdf 11 / pdf.js 6,
   Playwright 1.64.1, pypdf 6.21, reportlab 5.1, DRF 3.18.3). TS 7 exists but
   typescript-eslint lags → TS 6.0.x for now.
+- **Update 2026-11-30** (latest stable everywhere): gunicorn 27.0.1, pypdf
+  7.2.0, reportlab 5.1.2, MUI 9.6.0, Vite 8.4.0, react-pdf 11.1.0 / pdf.js
+  6.5.438, jsdom 31, jest-dom 8, Playwright 1.65.1, yarn 4.19.0, uv 0.13.10.
+  Django 6.1.3, DRF 3.18.3 and React 19.3.1 were already the newest. Still
+  TS 6.0.3 (typescript-eslint 8.74 requires < 6.1).
 - **Placement UX**: iLovePDF leads with a 3×3 grid + live thumbnails; Sejda
   pairs a draggable live watermark with X/Y fields; DocuSign's top complaint is
   placement-marker ≠ rendered output → render the true text at true size;

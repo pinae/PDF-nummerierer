@@ -1,15 +1,15 @@
 {
   "name": "pdf-nummerierer",
   "private": true,
-  "packageManager": "yarn@4.18.1",
+  "packageManager": "yarn@4.19.0",
   "workspaces": [
     "frontend",
     "e2e"
   ],
   "engines": {
-    "node": ">=22.22.0"
+    "node": ">=22.22.2"
   },
   "devDependencies": {
-    "prettier": "^3.9.10"
+    "prettier": "^3.10.1"
   }
 }
